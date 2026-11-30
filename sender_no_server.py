@@ -2,12 +2,12 @@ import os
 import socket
 import struct
 import time
-PORT=50505
-CHUNK_SIZE=4096
-IMAGE_TYPES=(".jpg", ".jpeg", ".png")
-SMALL_IMAGE=100000
+PORT = 50505
+CHUNK_SIZE = 4096
+IMAGE_TYPES = (".jpg", ".jpeg", ".png")
+SMALL_IMAGE = 100000
 
-#follow the path and save images in a list
+# follow the system path and save images in a list
 def find(path):
     images=[]
     if os.path.isfile(path):#is there a file here(or folder)
@@ -19,14 +19,14 @@ def find(path):
                 images.append(os.path.join(path, name))
     return images
 
-#make each image header like DNS header lab
+# make each image header like DNS header lab
 def header(filename, size, message):
     name_bytes=filename.encode()
     message_bytes=message.encode()
     header=struct.pack(">HHQ", len(name_bytes), len(message_bytes), size)
     return header+name_bytes+message_bytes#include lengths to sort through header
 
-#recieve confirmation messages
+# recieve confirmation messages
 def receive(connection, length):
     data=b""
     while len(data)<length:
@@ -36,7 +36,7 @@ def receive(connection, length):
         data+=piece
     return data
 
-#send image in chunks
+# send image in chunks
 def send_image(connection, path, message):
     filename=os.path.basename(path)
     size=os.path.getsize(path)
@@ -47,11 +47,11 @@ def send_image(connection, path, message):
     file=open(path, "rb")
     while True:
         chunk=file.read(CHUNK_SIZE)
-        if chunk==b"":#empty chunk, end loop
+        if chunk==b"": # empty chunk, end loop
             break
         connection.sendall(chunk)
         amount+=len(chunk)
-        print("  "+str(amount*100//size)+"%", end="\r")#percent done
+        print("  "+str(amount*100//size)+"%", end="\r") # percent done
     file.close()
 
     seconds=time.time()-start
@@ -147,7 +147,7 @@ def send_images(ip, images, message):
 
 
 def main():
-    print("PixDrop Sender")
+    print("LeopardDrop Sender")
     images=[]
     while True:
         path=input("Image name or folder path (type send when done): ")
